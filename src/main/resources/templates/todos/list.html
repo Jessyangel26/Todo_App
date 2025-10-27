@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(pageTitle = 'All Todos', content = ~{::content})}">
+
+<div th:fragment="content">
+
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <h2>My Todo List</h2>
+        </div>
+        <div class="col-md-6 text-right">
+            <a th:href="@{/todos/new}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Add New Todo
+            </a>
+        </div>
+    </div>
+
+    <ul class="nav nav-pills mb-3">
+        <li class="nav-item">
+            <a class="nav-link" th:href="@{/todos(filter=ALL)}"
+               th:classappend="${filter == 'ALL' ? 'active' : ''}">All</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" th:href="@{/todos(filter=PENDING)}"
+               th:classappend="${filter == 'PENDING' ? 'active' : ''}">Pending</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" th:href="@{/todos(filter=DONE)}"
+               th:classappend="${filter == 'DONE' ? 'active' : ''}">Done</a>
+        </li>
+    </ul>
+
+    <div th:if="${todos.isEmpty()}" class="alert alert-info text-center" role="alert">
+        No Todos found.
+    </div>
+
+    <table class="table table-bordered table-hover" th:unless="${todos.isEmpty()}">
+        <thead class="thead-light">
+        <tr>
+            <th>Title</th>
+            <th>Description</th>
+            <th>Status</th>
+            <th>Created At</th>
+            <th style="width: 20%;">Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="todo : ${todos}"
+            th:classappend="${todo.status.name() == 'DONE' ? 'task-done' : ''}">
+
+            <td th:text="${todo.title}">Task Title</td>
+            <td th:text="${todo.description}">Task Description</td>
+
+            <td>
+                    <span class="badge"
+                          th:text="${todo.status}"
+                          th:classappend="${todo.status.name() == 'PENDING' ? 'badge-warning' : 'badge-success'}">
+                        PENDING
+                    </span>
+            </td>
+
+            <td th:text="${#temporals.format(todo.createdAt, 'dd-MMM-yyyy HH:mm')}">
+                01-Jan-2025 10:30
+            </td>
+
+            <td>
+                <a th:if="${todo.status.name() == 'PENDING'}"
+                   th:href="@{/todos/done/{id}(id=${todo.id}, filter=${filter})}"
+                   class="btn btn-sm btn-success" title="Mark as Done">
+                    <i class="fas fa-check"></i>
+                </a>
+
+                <a th:href="@{/todos/edit/{id}(id=${todo.id})}"
+                   class="btn btn-sm btn-warning" title="Edit">
+                    <i class="fas fa-edit"></i>
+                </a>
+
+                <a th:href="@{/todos/delete/{id}(id=${todo.id})}"
+                   class="btn btn-sm btn-danger" title="Delete"
+                   onclick="return confirm('Are you sure you want to delete this item?');">
+                    <i class="fas fa-trash"></i>
+                </a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+</div>
+
+</html>

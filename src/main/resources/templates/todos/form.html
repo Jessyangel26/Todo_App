@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(
+        pageTitle = ${todo.id == null ? 'New Todo' : 'Edit Todo'},
+        content = ~{::content}
+      )}">
+
+<div th:fragment="content">
+
+    <h2 th:text="${todo.id == null ? 'Create New Todo' : 'Edit Todo'}">
+        Todo Form
+    </h2>
+    <hr/>
+
+    <form action="#" th:action="@{/todos/save}" th:object="${todo}" method="post">
+
+        <input type="hidden" th:field="*{id}" />
+        <input type="hidden" th:field="*{createdAt}" />
+
+        <div class="form-group">
+            <label for="title">Title</label>
+            <input type="text"
+                   th:field="*{title}"
+                   class="form-control"
+                   id="title"
+                   placeholder="What needs to be done?"
+                   aria-describedby="titleHelp"
+                   th:classappend="${#fields.hasErrors('title') ? 'is-invalid' : ''}" />
+
+            <div id="titleHelp" class="invalid-feedback"
+                 th:if="${#fields.hasErrors('title')}"
+                 th:errors="*{title}">
+                Title error text
+            </div>
+            <small th:unless="${#fields.hasErrors('title')}" class="form-text text-muted">
+                Must be between 3 and 100 characters.
+            </small>
+        </div>
+
+        <div class="form-group">
+            <label for="description">Description</label>
+            <textarea th:field="*{description}"
+                      class="form-control"
+                      id="description"
+                      rows="3"
+                      placeholder="(Optional) Add more details..."></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            <i class="fas fa-save"></i> Save
+        </button>
+        <a th:href="@{/todos}" class="btn btn-secondary">
+            <i class="fas fa-times"></i> Cancel
+        </a>
+
+    </form>
+
+</div>
+
+</html>
