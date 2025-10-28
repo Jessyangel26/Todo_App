@@ -19,7 +19,6 @@ public class TodoController {
         this.service = service;
     }
 
-    // List with filter and sorting (default newest first)
     @GetMapping
     public String list(@RequestParam(required = false, defaultValue = "ALL") String filter, Model model) {
         Sort sort = Sort.by(Sort.Direction.DESC, "createdAt");
@@ -36,7 +35,7 @@ public class TodoController {
         return "todos/list";
     }
 
-    // Show add form
+    // add form
     @GetMapping("/new")
     public String showCreateForm(Model model) {
         model.addAttribute("todo", new Todo());
@@ -69,7 +68,7 @@ public class TodoController {
         return "redirect:/todos";
     }
 
-    // Mark as done (inline)
+    // Mark as done
     @GetMapping("/done/{id}")
     public String markDone(@PathVariable Long id, @RequestParam(required = false, defaultValue = "ALL") String filter) {
         service.markAsDone(id);
